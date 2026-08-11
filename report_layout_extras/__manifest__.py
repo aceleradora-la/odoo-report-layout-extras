@@ -10,6 +10,26 @@
     "mostrar el precio unitario neto (con descuentos aplicados, sin columna de "
     "descuento). Integrado al asistente estándar de Diseño del documento y "
     "compatible con la localización argentina (l10n_ar / ingadhoc).",
+    "description": """
+Diseño de documentos extra
+==========================
+
+Opciones por empresa, integradas al asistente estándar de
+**Ajustes → Diseño del documento**:
+
+* Tamaño de letra general del documento (pt), con preview en vivo.
+* Tamaño de letra de la tabla de líneas (pt), independiente del general.
+* Ocultar la columna de impuestos/IVA de las líneas (los totales siguen
+  discriminando IVA según la letra del comprobante).
+* Precio unitario neto: muestra el unitario con todos los descuentos
+  aplicados y elimina la columna de descuento. En comprobantes B a
+  consumidor final el neto incluye IVA (usa ``_l10n_ar_prices_and_taxes``
+  de ``l10n_ar``).
+
+Extiende ``l10n_ar.report_invoice_document`` sin reemplazarlo y convive con
+``l10n_ar_ux`` / ``l10n_ar_edi`` (CAE, QR de ARCA, letras A/B/C).
+Configuración independiente por empresa (multi-company safe).
+""",
     "depends": [
         "account",
         # Los xpaths de la tabla de líneas se aplican sobre la vista primary
