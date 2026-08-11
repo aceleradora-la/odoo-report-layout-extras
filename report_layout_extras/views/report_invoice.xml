@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Se hereda l10n_ar.report_invoice_document (vista PRIMARY que usan
+         todos los comprobantes con documento fiscal) y NO
+         account.report_invoice_document: el diff de l10n_ar reemplaza
+         completo el th_taxes y hace xpath sobre el span del precio unitario,
+         así que cualquier cambio nuestro a nivel account sería pisado o
+         rompería la resolución de la vista de l10n_ar.
+         priority=90 para aplicar después de l10n_ar_ux / l10n_ar_edi
+         (priority 16), que no tocan la tabla de líneas.
+
+         Anchors verificados contra el arch combinado de una instancia
+         Odoo 19 (2026-08): account/views/report_invoice.xml +
+         l10n_ar/views/report_invoice.xml. Al portar a otra branch,
+         re-verificar contra la vista combinada de esa versión. -->
+    <template id="report_invoice_document_arx" inherit_id="l10n_ar.report_invoice_document" priority="90">
+
+        <!-- ===== Ocultar columna de impuestos (arx_hide_taxes) =====
+             position="attributes" REEMPLAZA la expresión completa, por eso
+             cada t-if repite la condición que dejó l10n_ar y se le agrega
+             la nuestra. -->
+
+        <!-- l10n_ar dejó: t-if="not o._l10n_ar_include_vat()" -->
+        <xpath expr="//th[@name='th_taxes']" position="attributes">
+            <attribute name="t-if">not o._l10n_ar_include_vat() and not o.company_id.arx_hide_taxes</attribute>
+        </xpath>
+
+        <!-- l10n_ar dejó: t-if="not hide_prices and not o._l10n_ar_include_vat()" -->
+        <xpath expr="//td[@name='td_taxes']" position="attributes">
+            <attribute name="t-if">not hide_prices and not o._l10n_ar_include_vat() and not o.company_id.arx_hide_taxes</attribute>
+        </xpath>
+
+        <!-- l10n_ar dejó: t-if="not o._l10n_ar_include_vat()" -->
+        <xpath expr="//td[@name='td_taxes_grouped']" position="attributes">
+            <attribute name="t-if">not o._l10n_ar_include_vat() and not o.company_id.arx_hide_taxes</attribute>
+        </xpath>
+
+        <!-- Colspan de secciones/subsecciones: mismo selector que usó
+             l10n_ar; se agrega nuestra condición dentro del término de
+             impuestos para que el ancho cierre al ocultar la columna. -->
+        <xpath expr="//t/tr/t[@t-set='line_colspan']" position="attributes">
+            <attribute name="t-value">3 + (1 if display_discount else 0) + (1 if not line.tax_ids and not o._l10n_ar_include_vat() and not o.company_id.arx_hide_taxes else 0)</attribute>
+        </xpath>
+        <xpath expr="//t/t/t[@t-else='']/t[@t-set='line_colspan']" position="attributes">
+            <attribute name="t-value">3 + (1 if display_discount else 0) + (1 if display_taxes and not grouped_line.get('taxes') and o._l10n_ar_include_vat() and not o.company_id.arx_hide_taxes else 0)</attribute>
+        </xpath>
+
+        <!-- ===== Precio unitario neto (arx_net_price_unit) ===== -->
+
+        <!-- Apaga la columna de descuento; los colspan que referencian
+             display_discount se ajustan solos. Expresión original de
+             account: any(l.discount for l in o.invoice_line_ids) -->
+        <xpath expr="//t[@t-set='display_discount']" position="attributes">
+            <attribute name="t-value">not o.company_id.arx_net_price_unit and any(l.discount for l in o.invoice_line_ids)</attribute>
+        </xpath>
+
+        <!-- l10n_ar ya define por línea l10n_ar_values =
+             line._l10n_ar_prices_and_taxes(); price_net es el unitario con
+             descuento aplicado, con IVA incluido solo cuando la letra lo
+             exige (ej. B a consumidor final). Se conserva el t-options que
+             puso l10n_ar. -->
+        <xpath expr="//td[@name='td_price_unit']/span" position="attributes">
+            <attribute name="t-out">l10n_ar_values['price_net'] if o.company_id.arx_net_price_unit else l10n_ar_values['price_unit']</attribute>
+        </xpath>
+
+    </template>
+
+</odoo>

@@ -1,0 +1,41 @@
+# odoo-report-layout-extras
+
+Módulos de Odoo para personalizar el diseño de los documentos PDF (facturas,
+notas de crédito, etc.), pensados para convivir con la localización argentina
+(`l10n_ar` core + módulos de ingadhoc).
+
+Una branch por versión de Odoo: `17.0`, `18.0`, `19.0`.
+
+## Módulos
+
+### `report_layout_extras`
+
+Agrega opciones por empresa al asistente estándar **Ajustes → Diseño del
+documento**:
+
+| Opción | Descripción |
+|---|---|
+| Tamaño de letra (pt) | Tamaño general del documento. 0 = estándar de Odoo. |
+| Tamaño líneas (pt) | Tamaño de la tabla de líneas (donde la letra suele salir muy grande). 0 = estándar. |
+| Ocultar impuestos | Oculta la columna de impuestos/IVA de las líneas. Los totales siguen discriminando IVA según la letra del comprobante. |
+| Precio unitario neto | Muestra el unitario con todos los descuentos ya aplicados y elimina la columna de descuento. En comprobantes B a consumidor final el neto incluye IVA (usa `_l10n_ar_prices_and_taxes` de `l10n_ar`). |
+
+Notas:
+
+- Los tamaños de letra se ven en vivo en el preview del asistente. Las
+  opciones de impuestos/precio neto **no** se reflejan en el preview (es una
+  factura de muestra estática): verificarlas imprimiendo un PDF real.
+- Multi-company: cada empresa tiene su propia configuración.
+- Los cambios en la tabla de líneas se aplican sobre
+  `l10n_ar.report_invoice_document`, después de `l10n_ar_ux` / `l10n_ar_edi`
+  si están instalados. Los reportes sin documento fiscal no se modifican.
+- El valor del precio neto es solo visual (los totales no cambian); con
+  descuentos de muchos decimales puede diferir ±0,01 del subtotal ÷ cantidad
+  por redondeo.
+
+#### Portar a otra versión de Odoo
+
+`views/report_invoice.xml` es el único archivo dependiente de la versión: los
+anchors (names de th/td, `display_discount`, condiciones de l10n_ar) deben
+re-verificarse contra la **vista combinada** de `l10n_ar.report_invoice_document`
+de esa versión (modo desarrollador → Ajustes Técnicos → Vistas).

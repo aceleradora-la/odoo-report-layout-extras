@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Tamaños de letra por empresa. Se agrega un loop propio después del
+         core (no se toca su bloque interno, que cambia entre versiones).
+         La salida es SCSS compilado server-side: vale tanto para el preview
+         del wizard (donde "company" es el wizard) como para el attachment
+         web.asset_styles_company_report que usan los PDF.
+         Scoping: .o_company_X_layout es el wrapper de todos los external
+         layouts y table.o_main_table la tabla de líneas -> multi-company
+         safe y agnóstico del diseño elegido. Usar pt (wkhtmltopdf no maneja
+         bien rem ni variables CSS). -->
+    <template id="styles_company_report_arx" inherit_id="web.styles_company_report">
+        <xpath expr="//t[@t-foreach='company_ids']" position="after">
+            <t t-foreach="company_ids" t-as="company" t-translation="off">
+                <t t-if="company.arx_font_size">
+                    .o_company_<t t-out="company.id"/>_layout {
+                        font-size: <t t-out="company.arx_font_size"/>pt;
+                    }
+                </t>
+                <t t-if="company.arx_lines_font_size">
+                    .o_company_<t t-out="company.id"/>_layout table.o_main_table {
+                        font-size: <t t-out="company.arx_lines_font_size"/>pt;
+                        th, td, span, div {
+                            font-size: <t t-out="company.arx_lines_font_size"/>pt;
+                        }
+                    }
+                </t>
+            </t>
+        </xpath>
+    </template>
+
+</odoo>
