@@ -18,6 +18,14 @@
                         font-size: <t t-out="company.arx_font_size"/>pt;
                     }
                 </t>
+                <t t-if="company.arx_uom_inline">
+                    <!-- Con "Unidades en la misma línea" activo, la celda de
+                         cantidad no envuelve: la columna se ensancha sola
+                         (layout auto de la tabla) a costa de Descripción. -->
+                    .o_company_<t t-out="company.id"/>_layout table.o_main_table td.o_td_quantity {
+                        white-space: nowrap;
+                    }
+                </t>
                 <t t-if="company.arx_lines_font_size">
                     <!-- arx_lines_table: clase opt-in para que otros reportes
                          (ej. los de stock) tomen el tamaño de líneas sin

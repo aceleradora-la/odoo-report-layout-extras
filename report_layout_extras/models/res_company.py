@@ -5,7 +5,7 @@ from odoo.exceptions import ValidationError
 # hardcodea su propio set (external_report_layout_id, font, primary_color,
 # secondary_color) para regenerar el attachment de estilos, así que ante
 # cambios en estos campos tenemos que disparar _update_asset_style() a mano.
-ARX_STYLE_FIELDS = {"arx_font_size", "arx_lines_font_size"}
+ARX_STYLE_FIELDS = {"arx_font_size", "arx_lines_font_size", "arx_uom_inline"}
 
 
 class ResCompany(models.Model):
