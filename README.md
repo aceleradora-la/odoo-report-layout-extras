@@ -33,6 +33,23 @@ Notas:
   descuentos de muchos decimales puede diferir ±0,01 del subtotal ÷ cantidad
   por redondeo.
 
+### `report_layout_extras_stock`
+
+Extiende los tamaños de letra a los reportes de Inventario (se instala solo
+cuando `report_layout_extras` y `stock` están presentes):
+
+- **Operaciones de recolección** (`stock.report_picking`): tamaño general y
+  de líneas. Este reporte no usa el layout externo, así que el módulo le
+  inyecta el scope de empresa (`o_company_X_layout`) al `div.page` — en
+  impresión batch cada picking respeta la configuración de su empresa.
+- **Remito** (`stock.report_delivery_document`): sus tablas de movimientos
+  toman el tamaño de líneas vía la clase opt-in `arx_lines_table`.
+
+Para sumar cualquier otro reporte interno: si no usa `web.external_layout`,
+agregarle la clase `o_company_#{o.company_id.id}_layout` a su contenedor;
+para que una tabla tome el tamaño de líneas, agregarle la clase
+`arx_lines_table`.
+
 #### Portar a otra versión de Odoo
 
 `views/report_invoice.xml` es el único archivo dependiente de la versión: los

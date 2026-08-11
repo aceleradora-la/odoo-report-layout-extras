@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Operaciones de recolección: en 19.0 llama a web.report_layout
+         (esqueleto pelado, sin el wrapper o_company_X_layout del que cuelga
+         el CSS por empresa). Se agrega la clase de empresa al div.page, que
+         está DENTRO del t-foreach de docs -> en impresión batch cada picking
+         toma la config de SU empresa. La tabla ya trae o_main_table, así que
+         con esto aplican tanto el tamaño general como el de líneas.
+         Anchor verificado contra stock/report/report_stockpicking_operations.xml
+         de Odoo 19.0. -->
+    <template id="report_picking_arx" inherit_id="stock.report_picking">
+        <xpath expr="//div[hasclass('page')]" position="attributes">
+            <attribute name="t-attf-class">page o_company_#{o.company_id.id}_layout</attribute>
+        </xpath>
+    </template>
+
+    <!-- Remito: usa web.external_layout (el tamaño general ya aplica solo).
+         Sus tablas no tienen o_main_table; se les agrega arx_lines_table
+         (clase opt-in de report_layout_extras) para tomar el tamaño de
+         líneas sin heredar los estilos core de las tablas de factura.
+         Anchors verificados contra stock/report/report_deliveryslip.xml
+         de Odoo 19.0. -->
+    <template id="report_delivery_document_arx" inherit_id="stock.report_delivery_document">
+        <xpath expr="//table[@name='stock_move_table']" position="attributes">
+            <attribute name="class">table table-sm table-borderless arx_lines_table</attribute>
+        </xpath>
+        <xpath expr="//table[@name='stock_move_line_table']" position="attributes">
+            <attribute name="class">table table-sm table-borderless arx_lines_table</attribute>
+        </xpath>
+        <xpath expr="//table[@name='stock_backorder_table']" position="attributes">
+            <attribute name="class">table table-sm table-borderless arx_lines_table</attribute>
+        </xpath>
+    </template>
+
+</odoo>

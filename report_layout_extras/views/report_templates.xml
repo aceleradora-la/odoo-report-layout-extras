@@ -19,7 +19,11 @@
                     }
                 </t>
                 <t t-if="company.arx_lines_font_size">
-                    .o_company_<t t-out="company.id"/>_layout table.o_main_table {
+                    <!-- arx_lines_table: clase opt-in para que otros reportes
+                         (ej. los de stock) tomen el tamaño de líneas sin
+                         heredar los estilos core de o_main_table. -->
+                    .o_company_<t t-out="company.id"/>_layout table.o_main_table,
+                    .o_company_<t t-out="company.id"/>_layout table.arx_lines_table {
                         font-size: <t t-out="company.arx_lines_font_size"/>pt;
                         th, td, span, div {
                             font-size: <t t-out="company.arx_lines_font_size"/>pt;
