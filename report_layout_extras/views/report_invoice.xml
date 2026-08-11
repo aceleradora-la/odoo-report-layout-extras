@@ -55,6 +55,21 @@
             <attribute name="t-value">not o.company_id.arx_net_price_unit and any(l.discount for l in o.invoice_line_ids)</attribute>
         </xpath>
 
+        <!-- ===== Unidades en la misma línea (arx_uom_inline) =====
+             La cantidad equivalente en la UdM base del producto (cuando la
+             línea usa un embalaje, ej. "Caja x18") sale de un span con <br/>
+             fijo dentro de td_quantity (account, sin cambios de l10n_ar).
+             Con el flag activo se muestra entre paréntesis en la misma
+             línea. Las líneas agrupadas (collapse) conservan el formato
+             core. -->
+        <xpath expr="//td[@name='td_quantity']/span[hasclass('text-muted')]" position="replace">
+            <span t-if="line.product_uom_id != line.product_id.uom_id" groups="uom.group_uom" class="text-muted small">
+                <t t-set="product_uom_qty" t-value="line.product_uom_id._compute_quantity(line.quantity, line.product_id.uom_id)"/>
+                <t t-if="o.company_id.arx_uom_inline">(<span t-out="product_uom_qty" t-options="{'widget': 'float', 'decimal_precision': 'Product Unit'}"/> <span t-field="line.product_id.uom_id"/>)</t>
+                <t t-else=""><br/><span t-out="product_uom_qty" t-options="{'widget': 'float', 'decimal_precision': 'Product Unit'}"/> <span t-field="line.product_id.uom_id"/></t>
+            </span>
+        </xpath>
+
         <!-- l10n_ar ya define por línea l10n_ar_values =
              line._l10n_ar_prices_and_taxes(); price_net es el unitario con
              descuento aplicado, con IVA incluido solo cuando la letra lo

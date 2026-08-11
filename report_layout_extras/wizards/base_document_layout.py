@@ -19,6 +19,9 @@ class BaseDocumentLayout(models.TransientModel):
     arx_net_price_unit = fields.Boolean(
         related="company_id.arx_net_price_unit", readonly=False
     )
+    arx_uom_inline = fields.Boolean(
+        related="company_id.arx_uom_inline", readonly=False
+    )
 
     @api.depends("arx_font_size", "arx_lines_font_size")
     def _compute_preview(self):

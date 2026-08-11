@@ -34,6 +34,13 @@ class ResCompany(models.Model):
         help="Muestra el precio unitario con todos los descuentos de la línea "
         "ya aplicados y oculta la columna de descuento.",
     )
+    arx_uom_inline = fields.Boolean(
+        string="Unidades en la misma línea",
+        help="En las líneas facturadas con un embalaje o unidad de medida "
+        "distinta a la del producto, muestra la cantidad equivalente entre "
+        "paréntesis en la misma línea (ej: 7,00 Caja x18 (126,00 Unidades)) "
+        "en lugar de un segundo renglón.",
+    )
 
     @api.constrains("arx_font_size", "arx_lines_font_size")
     def _check_arx_font_sizes(self):
