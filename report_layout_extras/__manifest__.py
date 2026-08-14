@@ -1,6 +1,6 @@
 {
     "name": "Diseño de documentos extra",
-    "version": "19.0.1.2.1",
+    "version": "19.0.1.3.0",
     "category": "Localization/Argentina",
     "author": "Aceleradora LA",
     "website": "https://github.com/aceleradora-la/odoo-report-layout-extras",

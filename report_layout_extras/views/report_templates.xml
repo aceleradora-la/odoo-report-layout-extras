@@ -18,6 +18,22 @@
                         font-size: <t t-out="company.arx_font_size"/>pt;
                     }
                 </t>
+                <t t-if="company.arx_logo_height">
+                    <!-- Todos los layouts de 19 renderizan el logo con las
+                         clases o_company_logo / _big / _small y el tamaño
+                         sale de report.scss (max-height/max-width en rem).
+                         !important para ganarle a variantes por layout
+                         (ej. bubble). El ancho queda proporcional, con tope
+                         en el contenedor. -->
+                    .o_company_<t t-out="company.id"/>_layout img.o_company_logo,
+                    .o_company_<t t-out="company.id"/>_layout img.o_company_logo_big,
+                    .o_company_<t t-out="company.id"/>_layout img.o_company_logo_small {
+                        max-height: <t t-out="company.arx_logo_height"/>px !important;
+                        max-width: 100% !important;
+                        width: auto;
+                        height: auto;
+                    }
+                </t>
                 <t t-if="company.arx_uom_inline">
                     <!-- Con "Unidades en la misma línea" activo, la celda de
                          cantidad no envuelve: la columna se ensancha sola

@@ -22,8 +22,11 @@ class BaseDocumentLayout(models.TransientModel):
     arx_uom_inline = fields.Boolean(
         related="company_id.arx_uom_inline", readonly=False
     )
+    arx_logo_height = fields.Integer(
+        related="company_id.arx_logo_height", readonly=False
+    )
 
-    @api.depends("arx_font_size", "arx_lines_font_size")
+    @api.depends("arx_font_size", "arx_lines_font_size", "arx_logo_height")
     def _compute_preview(self):
         # Solo extiende los triggers: el preview usa los tamaños vía
         # web.styles_company_report.

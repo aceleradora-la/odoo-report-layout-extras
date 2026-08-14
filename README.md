@@ -17,6 +17,7 @@ documento**:
 |---|---|
 | Tamaño de letra (pt) | Tamaño general del documento. 0 = estándar de Odoo. |
 | Tamaño líneas (pt) | Tamaño de la tabla de líneas (donde la letra suele salir muy grande). 0 = estándar. |
+| Alto del logo (px) | Alto máximo del logo en los documentos (estándar de Odoo: 96 px). El ancho mantiene la proporción. 0 = estándar. |
 | Ocultar impuestos | Oculta la columna de impuestos/IVA de las líneas. Los totales siguen discriminando IVA según la letra del comprobante. |
 | Precio unitario neto | Muestra el unitario con todos los descuentos ya aplicados y elimina la columna de descuento. En comprobantes B a consumidor final el neto incluye IVA (usa `_l10n_ar_prices_and_taxes` de `l10n_ar`). |
 | Unidades en la misma línea | En líneas facturadas con embalaje (ej. "Caja x18"), muestra la cantidad equivalente entre paréntesis en la misma línea — `7,00 Caja x18 (126,00 Unidades)` — en lugar de un segundo renglón. |

@@ -9,6 +9,7 @@
             <xpath expr="//field[@name='font']" position="after">
                 <field name="arx_font_size" string="Tamaño de letra (pt)"/>
                 <field name="arx_lines_font_size" string="Tamaño líneas (pt)"/>
+                <field name="arx_logo_height" string="Alto del logo (px)"/>
                 <field name="arx_hide_taxes" string="Ocultar impuestos"/>
                 <field name="arx_net_price_unit" string="Precio unitario neto"/>
                 <field name="arx_uom_inline" string="Unidades en la misma línea"/>

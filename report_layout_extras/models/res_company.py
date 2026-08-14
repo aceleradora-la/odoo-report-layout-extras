@@ -5,7 +5,12 @@ from odoo.exceptions import ValidationError
 # hardcodea su propio set (external_report_layout_id, font, primary_color,
 # secondary_color) para regenerar el attachment de estilos, así que ante
 # cambios en estos campos tenemos que disparar _update_asset_style() a mano.
-ARX_STYLE_FIELDS = {"arx_font_size", "arx_lines_font_size", "arx_uom_inline"}
+ARX_STYLE_FIELDS = {
+    "arx_font_size",
+    "arx_lines_font_size",
+    "arx_uom_inline",
+    "arx_logo_height",
+}
 
 
 class ResCompany(models.Model):
@@ -34,6 +39,13 @@ class ResCompany(models.Model):
         help="Muestra el precio unitario con todos los descuentos de la línea "
         "ya aplicados y oculta la columna de descuento.",
     )
+    arx_logo_height = fields.Integer(
+        string="Alto del logo (px)",
+        default=0,
+        help="Alto máximo del logo en los documentos PDF, en píxeles "
+        "(el estándar de Odoo es 96 px). 0 = tamaño estándar. El ancho se "
+        "ajusta solo manteniendo la proporción.",
+    )
     arx_uom_inline = fields.Boolean(
         string="Unidades en la misma línea",
         help="En las líneas facturadas con un embalaje o unidad de medida "
@@ -53,6 +65,17 @@ class ResCompany(models.Model):
                             "entre 5 y 16 pt."
                         )
                     )
+
+    @api.constrains("arx_logo_height")
+    def _check_arx_logo_height(self):
+        for company in self:
+            if company.arx_logo_height and not 10 <= company.arx_logo_height <= 300:
+                raise ValidationError(
+                    _(
+                        "El alto del logo debe ser 0 (estándar) o estar "
+                        "entre 10 y 300 px."
+                    )
+                )
 
     @api.model_create_multi
     def create(self, vals_list):
