@@ -1,6 +1,6 @@
 {
     "name": "Cronograma imprimible del proyecto",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "category": "Project",
     "author": "Aceleradora LA",
     "website": "https://github.com/aceleradora-la/odoo-report-layout-extras",
