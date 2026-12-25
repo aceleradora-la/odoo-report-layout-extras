@@ -52,6 +52,20 @@ agregarle la clase `o_company_#{o.company_id.id}_layout` a su contenedor;
 para que una tabla tome el tamaño de líneas, agregarle la clase
 `arx_lines_table`.
 
+### `project_gantt_report`
+
+Diagrama de Gantt del proyecto en PDF A4 apaisado, con la identidad Punto. Se
+imprime desde el proyecto: **engranaje → Imprimir → Cronograma (Gantt)**.
+
+- Muestra las tareas principales agrupadas por hito (las subtareas y las
+  canceladas no salen). Usa las fechas planificadas de `project_timeline`
+  (OCA) y, si falta el fin, la fecha límite.
+- El color sale de las fechas y del estado: terminada (tarea hecha o hito
+  alcanzado), atrasada, en curso o próxima.
+- El logo es el de la empresa del proyecto.
+- No tiene código Python: se instala desde el addons path o subiendo el zip
+  en **Aplicaciones → Importar módulo**. Requiere `project_timeline`.
+
 #### Portar a otra versión de Odoo
 
 `views/report_invoice.xml` es el único archivo dependiente de la versión: los

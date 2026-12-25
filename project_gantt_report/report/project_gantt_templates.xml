@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_project_gantt_style">
+        <style>
+            @import url('https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono&amp;display=swap');
+            .pgr, .pgr * { font-family: 'Work Sans', 'Open Sans', Arial, sans-serif; }
+            .pgr { color: #1E2024; font-size: 8pt; line-height: 1.3; }
+            .pgr .k { font-family: 'IBM Plex Mono', 'Fira Mono', monospace; font-size: 6.5pt; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; color: #6B6E74; }
+            /* wkhtmltopdf dibuja los bordes "solid 0" de Bootstrap: se anulan */
+            .pgr table { width: 100%; border-collapse: collapse; border-color: transparent; margin: 0; }
+            .pgr thead, .pgr tbody, .pgr tr { border: 0 none transparent !important; }
+            .pgr td, .pgr th { padding: 0; background: none; border: 0 none transparent; vertical-align: middle; }
+            .pgr .g-logo { height: 8mm; }
+            .pgr .g-rule { border-bottom: 1px solid #E4E3DE; margin-top: 3mm; }
+            .pgr .g-right { text-align: right; }
+            .pgr h2 { font-size: 20pt; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; margin: 0 0 3mm; color: #1E2024; }
+            .pgr .g-dot { color: #F3BA5C; }
+            .pgr .g-meta { margin-bottom: 4mm; }
+            .pgr .g-meta td { vertical-align: top; padding-right: 6mm; font-size: 8.5pt; }
+
+            .pgr .g-table { table-layout: fixed; }
+            .pgr .g-table thead { display: table-header-group; }
+            .pgr .g-table tr { page-break-inside: avoid; }
+            .pgr .g-table .c-name { width: 37%; }
+            .pgr .g-table .c-date { width: 10%; white-space: nowrap; }
+            .pgr .g-table thead th { border-bottom: 1px solid #1E2024 !important; text-align: left; vertical-align: bottom; padding-bottom: 1mm; }
+            .pgr .g-table thead th.c-chart { padding-bottom: 0; }
+            .pgr .g-table tbody td { border-bottom: 1px solid #EFEEEA !important; }
+            .pgr .g-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 3mm; }
+            .pgr .g-group td { font-weight: 600; border-bottom: 1px solid #C9CBCF !important; }
+            .pgr .g-task .g-name { padding-left: 3mm; }
+            .pgr .g-task .c-date { color: #6B6E74; }
+
+            .pgr .g-lane { position: relative; height: 5mm; overflow: hidden; }
+            .pgr .g-axis { position: relative; height: 8mm; }
+            .pgr .g-axis div, .pgr .g-lane div { position: absolute; }
+            .pgr .g-month { top: 0; white-space: nowrap; overflow: hidden; }
+            .pgr .g-week { top: 4.2mm; font-size: 6.5pt; color: #6B6E74; font-weight: 400; }
+            .pgr .g-line { top: 0; bottom: 0; width: 1px; background: #EFEEEA; }
+            .pgr .g-line-m { background: #C9CBCF; }
+            .pgr .g-today { top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #F3BA5C; z-index: 1; }
+            .pgr .g-bar { top: 1.2mm; height: 2.6mm; min-width: 1mm; border-radius: 1.3mm; }
+            .pgr .g-span { top: 2.4mm; height: 1px; background: #1E2024; }
+            .pgr .g-point { top: 1mm; width: 3mm; height: 3mm; margin-left: -1.5mm; border-radius: 1.5mm; background: #F3BA5C; }
+            .pgr .s-next { background: #C9CBCF; }
+            .pgr .s-now { background: #1E2024; }
+            .pgr .s-done { background: #2F6F67; }
+            .pgr .s-late { background: #D9604F; }
+
+            .pgr .g-legend { margin-bottom: 3mm; font-size: 7.5pt; color: #6B6E74; }
+            .pgr .g-legend span { display: inline-block; vertical-align: middle; }
+            .pgr .g-legend .i { width: 7mm; height: 2.6mm; border-radius: 1.3mm; margin: 0 1.5mm 0 5mm; }
+            .pgr .g-legend .i:first-child { margin-left: 0; }
+            .pgr .g-legend .p { width: 3mm; height: 3mm; border-radius: 1.5mm; background: #F3BA5C; margin: 0 1.5mm 0 5mm; }
+            .pgr .g-legend .p.s-done { background: #2F6F67; }
+            .pgr .g-legend .t { width: 2px; height: 3.5mm; background: #F3BA5C; margin: 0 1.5mm 0 5mm; }
+        </style>
+    </template>
+
+    <!-- Líneas verticales de una fila: semanas, meses y hoy -->
+    <template id="report_project_gantt_grid">
+        <t t-foreach="weeks" t-as="week">
+            <div class="g-line" t-attf-style="left:#{(week - d0).days * 100.0 / total}%"/>
+        </t>
+        <t t-foreach="months" t-as="month">
+            <div t-if="month &gt; d0" class="g-line g-line-m" t-attf-style="left:#{(month - d0).days * 100.0 / total}%"/>
+        </t>
+        <div t-if="d0 &lt;= today &lt;= d1" class="g-today" t-attf-style="left:#{((today - d0).days + 0.5) * 100.0 / total}%"/>
+    </template>
+
+    <template id="report_project_gantt_document">
+        <t t-set="company" t-value="doc.company_id or env.company"/>
+        <t t-set="today" t-value="context_timestamp(datetime.datetime.utcnow()).date()"/>
+
+        <!-- Tareas principales con fechas. Si falta un extremo se usa el otro;
+             la fecha límite cubre la falta de fin planificado. -->
+        <t t-set="tasks" t-value="doc.task_ids.filtered(lambda x: not x.parent_id and x.state != '1_canceled')"/>
+        <t t-set="rows" t-value="[]"/>
+        <t t-foreach="tasks" t-as="task">
+            <t t-set="t_end" t-value="task.planned_date_end or task.date_deadline or task.planned_date_start"/>
+            <t t-set="t_start" t-value="task.planned_date_start or t_end"/>
+            <t t-if="t_end">
+                <t t-set="t_start" t-value="context_timestamp(t_start).date()"/>
+                <t t-set="t_end" t-value="context_timestamp(t_end).date()"/>
+                <t t-set="_" t-value="rows.append({'task': task, 'start': min(t_start, t_end), 'end': t_end})"/>
+            </t>
+        </t>
+        <t t-set="undated" t-value="len(tasks) - len(rows)"/>
+        <t t-set="rows" t-value="sorted(rows, key=lambda r: (r['start'], r['end'], r['task'].sequence, r['task'].id))"/>
+        <t t-set="milestones" t-value="(doc.milestone_ids if doc.allow_milestones else doc.milestone_ids.browse()).sorted(lambda m: (m.deadline or datetime.date.max, m.id))"/>
+        <t t-set="groups" t-value="[(m, [r for r in rows if r['task'].milestone_id == m]) for m in milestones]"/>
+        <t t-set="loose" t-value="[r for r in rows if r['task'].milestone_id not in milestones]"/>
+        <t t-set="groups" t-value="groups + ([(False, loose)] if loose else [])"/>
+        <t t-set="all_dates" t-value="[r['start'] for r in rows] + [r['end'] for r in rows] + [m.deadline for m in milestones if m.deadline]"/>
+
+        <div class="header pgr">
+            <t t-call="project_gantt_report.report_project_gantt_style"/>
+            <table><tr>
+                <td><img t-if="company.logo" class="g-logo" t-att-src="image_data_uri(company.logo)" alt="Logo"/></td>
+                <td class="g-right k">Cronograma del proyecto</td>
+            </tr></table>
+            <div class="g-rule"/>
+        </div>
+
+        <div class="article pgr" t-att-data-oe-model="doc._name" t-att-data-oe-id="doc.id" t-att-data-oe-lang="doc.env.context.get('lang')">
+            <t t-call="project_gantt_report.report_project_gantt_style"/>
+            <h2>Cronograma<span class="g-dot">.</span></h2>
+            <table class="g-meta"><tr>
+                <td t-if="doc.partner_id"><div class="k">Cliente</div><t t-out="doc.partner_id.commercial_partner_id.name"/></td>
+                <td><div class="k">Proyecto</div><t t-out="doc.name"/></td>
+                <td t-if="all_dates"><div class="k">Período</div><t t-out="min(all_dates).strftime('%d/%m/%Y')"/> al <t t-out="max(all_dates).strftime('%d/%m/%Y')"/></td>
+                <td t-if="doc.user_id"><div class="k">Responsable</div><t t-out="doc.user_id.name"/></td>
+                <td><div class="k">Emitido</div><t t-out="today.strftime('%d/%m/%Y')"/></td>
+            </tr></table>
+
+            <p t-if="not all_dates">El proyecto no tiene tareas ni hitos con fecha.</p>
+            <t t-else="">
+                <!-- La escala va de lunes a domingo -->
+                <t t-set="d0" t-value="min(all_dates) - relativedelta(days=min(all_dates).weekday())"/>
+                <t t-set="d1" t-value="max(all_dates) + relativedelta(days=6 - max(all_dates).weekday())"/>
+                <t t-set="total" t-value="(d1 - d0).days + 1"/>
+                <!-- Hasta seis meses se marca cada semana, hasta un año cada dos;
+                     en proyectos más largos solo los meses -->
+                <t t-set="step" t-value="1 if total &lt;= 182 else 2"/>
+                <t t-set="weeks" t-value="[d0 + relativedelta(days=n) for n in range(0, total, 7 * step)] if total &lt;= 371 else []"/>
+                <t t-set="months" t-value="[d0.replace(day=1) + relativedelta(months=n) for n in range((d1.year - d0.year) * 12 + d1.month - d0.month + 1)]"/>
+                <t t-set="month_step" t-value="-(-len(months) // 13)"/>
+
+                <div class="g-legend">
+                    <span class="i s-done"/>Terminada<span class="i s-now"/>En curso<span class="i s-next"/>Próxima<span class="i s-late"/>Atrasada<span class="p"/>Hito<span class="p s-done"/>Hito alcanzado<span class="t"/>Hoy
+                    <t t-if="undated"> · Tareas sin fecha, no incluidas: <t t-out="undated"/></t>
+                </div>
+                <table class="g-table">
+                    <thead><tr>
+                        <th class="c-name k">Hito y tareas</th>
+                        <th class="c-date k">Fechas</th>
+                        <th class="c-chart"><div class="g-axis">
+                            <t t-foreach="months" t-as="month">
+                                <t t-set="m_from" t-value="max(month, d0)"/>
+                                <t t-set="m_days" t-value="(min(month + relativedelta(months=month_step), d1 + relativedelta(days=1)) - m_from).days"/>
+                                <div t-if="month_index % month_step == 0 and m_days * 100.0 / total &gt; 5" class="g-month k" t-attf-style="left:#{(m_from - d0).days * 100.0 / total}%;width:#{m_days * 100.0 / total}%"><t t-out="month" t-options="{'widget': 'date', 'format': 'MMM yy'}"/></div>
+                            </t>
+                            <t t-foreach="weeks" t-as="week">
+                                <div class="g-week" t-attf-style="left:#{(week - d0).days * 100.0 / total}%"><t t-out="week.strftime('%d')"/></div>
+                            </t>
+                        </div></th>
+                    </tr></thead>
+                    <tbody t-foreach="groups" t-as="group">
+                        <t t-set="milestone" t-value="group[0]"/>
+                        <tr t-if="milestone or milestones" class="g-group">
+                            <td class="c-name"><div class="g-name"><t t-if="milestone" t-out="milestone.name"/><t t-else="">Sin hito</t></div></td>
+                            <td class="c-date"><t t-if="milestone and milestone.deadline" t-out="milestone.deadline.strftime('%d/%m')"/></td>
+                            <td class="c-chart"><div class="g-lane">
+                                <t t-call="project_gantt_report.report_project_gantt_grid"/>
+                                <t t-if="milestone and milestone.deadline">
+                                    <t t-set="m_pos" t-value="((milestone.deadline - d0).days + 0.5) * 100.0 / total"/>
+                                    <t t-set="m_start" t-value="min([r['start'] for r in group[1]] + [milestone.deadline])"/>
+                                    <t t-set="m_left" t-value="(m_start - d0).days * 100.0 / total"/>
+                                    <div class="g-span" t-attf-style="left:#{m_left}%;width:#{m_pos - m_left}%"/>
+                                    <div t-attf-class="g-point #{'s-done' if milestone.is_reached else ''}" t-attf-style="left:#{m_pos}%"/>
+                                </t>
+                            </div></td>
+                        </tr>
+                        <tr t-foreach="group[1]" t-as="row" class="g-task">
+                            <t t-set="done" t-value="row['task'].state == '1_done' or (milestone and milestone.is_reached)"/>
+                            <t t-set="status" t-value="'done' if done else 'late' if row['end'] &lt; today else 'now' if row['start'] &lt;= today else 'next'"/>
+                            <td class="c-name"><div class="g-name" t-out="row['task'].name"/></td>
+                            <td class="c-date"><t t-out="row['start'].strftime('%d/%m')"/> – <t t-out="row['end'].strftime('%d/%m')"/></td>
+                            <td class="c-chart"><div class="g-lane">
+                                <t t-call="project_gantt_report.report_project_gantt_grid"/>
+                                <div t-attf-class="g-bar s-#{status}" t-attf-style="left:#{(row['start'] - d0).days * 100.0 / total}%;width:#{((row['end'] - row['start']).days + 1) * 100.0 / total}%"/>
+                            </div></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </t>
+        </div>
+
+        <div class="footer pgr">
+            <t t-call="project_gantt_report.report_project_gantt_style"/>
+            <table><tr>
+                <td class="k" t-out="company.name"/>
+                <td class="g-right k">Página <span class="page"/> / <span class="topage"/></td>
+            </tr></table>
+        </div>
+    </template>
+
+    <template id="report_project_gantt">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="project_gantt_report.report_project_gantt_document"/>
+            </t>
+        </t>
+    </template>
+
+</odoo>
